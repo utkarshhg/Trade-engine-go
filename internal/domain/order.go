@@ -1,55 +1,8 @@
 package domain
 
-import (
-	"errors"
-	"fmt"
-)
+import "errors"
 
-type Order struct {
-	ID           string
-	UserID       string
-	Symbol       string
-	RemainingQty int64
-	Sequence     uint64
-
-	Side     string
-	Quantity int64
-	Price    int64
-}
-
-func NewOrder(req OrderRequest, userID string,
-	id string, sequence uint64) (Order, error) {
-
-	
-
-		err:=req.Validate();
-		if(err!=nil){
-
-			return Order{},fmt.Errorf("invlaid order request by client")
-
-		}
-
-
-
-
-		return Order{
-			ID:=id,
-			userID:=userID,
-			Symbol:=req.Symbol,
-			Side:=req.Side,
-			Price:=req.Price,
-			Quantity:=req.quantity,
-			RemainingQty:=req.RemainingQty,
-			sequence:=sequence
-
-
-
-
-		},nil;
-
-
-}
-
+// Client-provided information
 type OrderRequest struct {
 	Symbol   string
 	Side     string
@@ -57,25 +10,56 @@ type OrderRequest struct {
 	Price    int64
 }
 
+// Validate incoming order requests
 func (req OrderRequest) Validate() error {
 
 	if req.Symbol != "ABC" {
 		return errors.New("symbol is invalid")
 	}
+
 	if req.Side != "BUY" && req.Side != "SELL" {
 		return errors.New("side is invalid")
-
 	}
 
-	if req.Quantity < 1 || req.Quantity > 1000000 {
+	if req.Quantity < 1 || req.Quantity > 1_000_000 {
 		return errors.New("quantity out of range")
+	}
 
+	if req.Price < 1 || req.Price > 1_000_000 {
+		return errors.New("price out of range")
 	}
 
 	return nil
-
 }
 
-func main() {
+// Internal order maintained by the engine
+type Order struct {
+	ID           string
+	UserID       string
+	Symbol       string
+	Side         string
+	Quantity     int64
+	RemainingQty int64
+	Price        int64
+	Sequence     uint64
+}
 
+// Constructor for creating an order
+func NewOrder(req OrderRequest, userID, id string,
+	sequence uint64) (Order, error) {
+
+	if err := req.Validate(); err != nil {
+		return Order{}, err
+	}
+
+	return Order{
+		ID:           id,
+		UserID:       userID,
+		Symbol:       req.Symbol,
+		Side:         req.Side,
+		Quantity:     req.Quantity,
+		RemainingQty: req.Quantity,
+		Price:        req.Price,
+		Sequence:     sequence,
+	}, nil
 }
