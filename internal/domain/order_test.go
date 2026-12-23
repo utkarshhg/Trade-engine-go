@@ -66,3 +66,21 @@ func TestNewOrderRejectsInvalidPrice(t *testing.T) {
 		t.Errorf("expected an empty order, got %+v", got)
 	}
 }
+
+func TestApplyFill(t *testing.T){
+
+	order:=Order{
+		Quantity: 64,
+		RemainingQty: 64,
+	}
+	err:=order.ApplyFill(30)
+
+	if(err!=nil){
+		 t.Fatalf("unexpected error: %v", err)
+
+
+	}
+	if(order.RemainingQty!=34){
+		t.Errorf("expected 70, got %d", order.RemainingQty)
+	}
+}

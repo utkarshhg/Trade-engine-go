@@ -2,7 +2,6 @@ package domain
 
 import "errors"
 
-// Client-provided information
 type OrderRequest struct {
 	Symbol   string
 	Side     string
@@ -10,7 +9,7 @@ type OrderRequest struct {
 	Price    int64
 }
 
-// Validate incoming order requests
+
 func (req OrderRequest) Validate() error {
 
 	if req.Symbol != "ABC" {
@@ -62,4 +61,39 @@ func NewOrder(req OrderRequest, userID, id string,
 		Price:        req.Price,
 		Sequence:     sequence,
 	}, nil
+}
+
+func(o * Order)ApplyFill(Quantity int64) error{
+	
+
+	if(Quantity<=0){
+
+		return errors.New("fill quantity must be positive")
+	}
+
+	if(Quantity>o.RemainingQty){
+
+	return errors.New("fill quantity exceeds remaining quantity")
+
+	}
+
+	o.RemainingQty=o.RemainingQty-Quantity
+
+	return nil
+
+}
+
+func (o Order) IsFilled() bool{
+	if(o.RemainingQty==0){
+		return true;
+	}
+
+	return false;
+
+}
+
+func (o Order) FilledQuantity() int64 {
+
+	return o.Quantity-o.RemainingQty;
+
 }
