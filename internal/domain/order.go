@@ -9,7 +9,6 @@ type OrderRequest struct {
 	Price    int64
 }
 
-
 func (req OrderRequest) Validate() error {
 
 	if req.Symbol != "ABC" {
@@ -63,37 +62,36 @@ func NewOrder(req OrderRequest, userID, id string,
 	}, nil
 }
 
-func(o * Order)ApplyFill(Quantity int64) error{
-	
+func (o *Order) ApplyFill(Quantity int64) error {
 
-	if(Quantity<=0){
+	if Quantity <= 0 {
 
 		return errors.New("fill quantity must be positive")
 	}
 
-	if(Quantity>o.RemainingQty){
+	if Quantity > o.RemainingQty {
 
-	return errors.New("fill quantity exceeds remaining quantity")
+		return errors.New("fill quantity exceeds remaining quantity")
 
 	}
 
-	o.RemainingQty=o.RemainingQty-Quantity
+	o.RemainingQty = o.RemainingQty - Quantity
 
 	return nil
 
 }
 
-func (o Order) IsFilled() bool{
-	if(o.RemainingQty==0){
-		return true;
+func (o Order) IsFilled() bool {
+	if o.RemainingQty == 0 {
+		return true
 	}
 
-	return false;
+	return false
 
 }
 
 func (o Order) FilledQuantity() int64 {
 
-	return o.Quantity-o.RemainingQty;
+	return o.Quantity - o.RemainingQty
 
 }
